@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://dgpvs5v2thds4"]
+
+[ext_resource type="Script" uid="uid://b7267w1k567xy" path="res://Scripts/game_manager.gd" id="1_1l0tm"]
+[ext_resource type="PackedScene" uid="uid://du2g430hqsqag" path="res://Scenes/player.tscn" id="1_ebmjs"]
+[ext_resource type="PackedScene" uid="uid://dmgfcf5iru7aa" path="res://Scenes/Coin.tscn" id="4_3dryh"]
+[ext_resource type="Script" uid="uid://0bdth4bdr2k8" path="res://Scripts/wave.gd" id="5_i6g32"]
+[ext_resource type="PackedScene" uid="uid://bee5xr0dnrwi5" path="res://Scenes/killzone.tscn" id="5_wowpa"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_7eyb5"]
+distance = -1.0
+
+[node name="Game" type="Node2D" unique_id=1173902256]
+
+[node name="GameManager" type="Node2D" parent="." unique_id=491033328]
+unique_name_in_owner = true
+script = ExtResource("1_1l0tm")
+
+[node name="Player" parent="." unique_id=1540477520 instance=ExtResource("1_ebmjs")]
+z_index = 1
+position = Vector2(-40, 0)
+scale = Vector2(1.0036436, 1.0037104)
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=633620459]
+position = Vector2(16, -8)
+offset = Vector2(0, -53.54)
+limit_top = 1
+limit_bottom = 100
+
+[node name="Coin" parent="." unique_id=973169476 instance=ExtResource("4_3dryh")]
+position = Vector2(208, -8)
+
+[node name="KillZone" parent="." unique_id=1149607228 instance=ExtResource("5_wowpa")]
+position = Vector2(54, 158)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone" unique_id=1754943697]
+shape = SubResource("WorldBoundaryShape2D_7eyb5")
+
+[node name="Wave" type="RichTextLabel" parent="." unique_id=787737315]
+offset_left = -504.0
+offset_top = -280.0
+offset_right = -408.0
+offset_bottom = -240.0
+script = ExtResource("5_i6g32")

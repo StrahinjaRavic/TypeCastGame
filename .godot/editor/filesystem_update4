@@ -1,0 +1,3 @@
+res://Scenes/SlimeEnemy.tscn
+res://Scripts/TypeManager.gd
+res://Scripts/slime_enemy.gd

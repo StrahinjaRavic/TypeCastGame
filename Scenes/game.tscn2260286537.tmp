@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://dgpvs5v2thds4"]
+
+[ext_resource type="Script" uid="uid://b7267w1k567xy" path="res://Scripts/game_manager.gd" id="1_1l0tm"]
+[ext_resource type="PackedScene" uid="uid://du2g430hqsqag" path="res://Scenes/player.tscn" id="1_ebmjs"]
+[ext_resource type="PackedScene" uid="uid://dmgfcf5iru7aa" path="res://Scenes/Coin.tscn" id="4_3dryh"]
+[ext_resource type="PackedScene" uid="uid://bee5xr0dnrwi5" path="res://Scenes/killzone.tscn" id="5_wowpa"]
+[ext_resource type="PackedScene" uid="uid://s3680an8ho1f" path="res://Scenes/SlimeEnemy.tscn" id="6_i6g32"]
+[ext_resource type="PackedScene" uid="uid://0jpkdben81jh" path="res://Scenes/world.tscn" id="8_v158k"]
+
+[sub_resource type="GDScript" id="GDScript_wowpa"]
+script/source = "# GroundManager.gd — attach to a Node2D in your World scene
+extends Node2D
+
+@export var chunk_scene: PackedScene
+@export var chunk_width: float = 640.0
+@export var scroll_speed: float = 300.0
+@export var chunks_buffer: int = 1  # extra chunks kept ready off-screen
+
+var chunks: Array[Node2D] = []
+
+func _ready() -> void:
+	var viewport_width = get_viewport_rect().size.x
+	var chunks_needed = ceili(viewport_width / chunk_width) + chunks_buffer
+	for i in chunks_needed:
+		_spawn_chunk(i * chunk_width)
+
+func _physics_process(delta: float) -> void:
+	var move_amount = scroll_speed * delta
+	for chunk in chunks:
+		chunk.position.x -= move_amount
+
+	# despawn the oldest chunk once it's fully off-screen to the left
+	if chunks.size() > 0:
+		var oldest = chunks[0]
+		if oldest.position.x + chunk_width < 0:
+			oldest.queue_free()
+			chunks.pop_front()
+			_spawn_next_chunk()
+
+func _spawn_chunk(x_pos: float) -> void:
+	var chunk = chunk_scene.instantiate()
+	chunk.position.x = x_pos
+	add_child(chunk)
+	chunks.append(chunk)
+
+func _spawn_next_chunk() -> void:
+	var last_chunk = chunks[chunks.size() - 1]
+	_spawn_chunk(last_chunk.position.x + chunk_width)
+"
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_7eyb5"]
+distance = -1.0
+
+[node name="Game" type="Node2D" unique_id=1173902256]
+script = SubResource("GDScript_wowpa")
+
+[node name="GameManager" type="Node" parent="." unique_id=1941717324]
+unique_name_in_owner = true
+script = ExtResource("1_1l0tm")
+
+[node name="Player" parent="." unique_id=1540477520 instance=ExtResource("1_ebmjs")]
+z_index = 1
+position = Vector2(-24, 64)
+scale = Vector2(1.0036436, 1.0037104)
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=633620459]
+position = Vector2(16, -8)
+zoom = Vector2(4, 4)
+limit_top = 1
+limit_bottom = 100
+
+[node name="Coin" parent="." unique_id=973169476 instance=ExtResource("4_3dryh")]
+position = Vector2(141, 50)
+
+[node name="KillZone" parent="." unique_id=1149607228 instance=ExtResource("5_wowpa")]
+position = Vector2(54, 158)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone" unique_id=1754943697]
+shape = SubResource("WorldBoundaryShape2D_7eyb5")
+
+[node name="EnemySlimeGreen" parent="." unique_id=1068376104 instance=ExtResource("6_i6g32")]
+position = Vector2(-24, 176)
+scale = Vector2(1.0097753, 1)
+
+[node name="Node2D1" parent="." unique_id=23335089 instance=ExtResource("8_v158k")]
+position = Vector2(-104, 64)
+
+[node name="Node2D2" parent="." unique_id=1166673268 instance=ExtResource("8_v158k")]
+position = Vector2(40, 64)
+
+[node name="Node2D3" parent="." unique_id=1195872615 instance=ExtResource("8_v158k")]
+position = Vector2(184, 64)
+
+[node name="Node2D4" parent="." unique_id=1195865186 instance=ExtResource("8_v158k")]
+position = Vector2(328, 64)
